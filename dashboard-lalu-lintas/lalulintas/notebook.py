@@ -101,7 +101,9 @@ def tunggu_siap(batas: float = 240) -> bool:
             print("Model gagal dimuat. Lihat nb.log() untuk detail.")
             return False
         if so["status"] == "online" and me["status"] == "berjalan" and me["frame"] > 0:
-            print(f"Siap: {me['model']} di {me['perangkat']}, {me['fps']} fps.")
+            time.sleep(4)   # FPS di detik pertama masih rendah (pemanasan GPU & buffer video)
+            me = app.mesin.ringkas()
+            print(f"Siap: {me['model']} di {me['perangkat']}, {me['fps']} fps ({me['ms']} ms/frame).")
             return True
         time.sleep(1)
     print("Belum siap setelah menunggu. Video mungkin belum masuk; cek nb.uji_cctv() dan nb.log().")
