@@ -1,8 +1,6 @@
 """Server HTTP lokal (pustaka bawaan Python): halaman dashboard, API JSON, video MJPEG, ekspor data."""
 from __future__ import annotations
 
-import csv
-import io
 import json
 import mimetypes
 import time
@@ -14,7 +12,6 @@ from . import analitik, catatan, info_model, sistem
 from . import konfigurasi as K
 from .catatan import log
 from .sumber import jenis_dari_alamat, uji_sumber
-from .xlsx import buat_xlsx
 
 LOG = log("server")
 
@@ -201,47 +198,7 @@ class Penangan(BaseHTTPRequestHandler):
         self._json(analitik.daftar_kejadian(self.app.db, q))
 
     def _ekspor(self, q) -> None:
-        jenis = "kejadian" if q.get("jenis") == "kejadian" else "ringkasan"
-        fmt = "csv" if q.get("format") == "csv" else "xlsx"
-        a, b, _ = analitik.rentang(q)
-        lbl = analitik.label_arah(self.app.cfg)
-        if jenis == "kejadian":
-            rows = analitik.semua_kejadian(self.app.db, q)
-            header = ["ID", "Waktu", "Track ID", "Kelas", "Garis", "Arah", "Keterangan arah", "Confidence", "Model"]
-            data = [[r["id"], r["waktu"], r["track"], r["kelas"], r["garis"], r["arah"],
-                     lbl.get(f"{r['garis']}|{r['arah']}", ""), r["conf"], r["model"]] for r in rows]
-            lebar = [8, 20, 10, 12, 12, 7, 34, 11, 40]
-        else:
-            semua = analitik.riwayat(self.app.db, self.app.cfg, dict(q, semua="1"))
-            kelas = sorted({k for r in semua["baris"] for k in r["per_kelas"]})
-            arah = sorted({k for r in semua["baris"] for k in r["per_arah"]})
-            header = (["Waktu mulai", "Total kendaraan"] + [f"Kelas: {k}" for k in kelas] +
-                      [lbl.get(k, k.replace("|", " arah ")) for k in arah] +
-                      ["Pejalan kaki melintas", "Rata-rata kendaraan di frame", "Okupansi area (%)",
-                       "Tingkat dominan", "Cakupan data (%)"])
-            data = []
-            for r in reversed(semua["baris"]):
-                tk = r["tingkat"]
-                data.append([r["waktu"], r["total"]] + [r["per_kelas"].get(k, 0) for k in kelas] +
-                            [r["per_arah"].get(k, 0) for k in arah] +
-                            [r["orang"], r["kend_rata"], r["okupansi"], K.TINGKAT[tk] if tk is not None else "",
-                             round(100 * r["cakupan"], 1)])
-            lebar = [18, 15] + [12] * len(kelas) + [30] * len(arah) + [18, 24, 16, 15, 15]
-        nama = f"lalulintas_{jenis}_{a:%Y%m%d}_{b:%Y%m%d}.{fmt}"
-        if fmt == "csv":
-            buf = io.StringIO()
-            w = csv.writer(buf)
-            w.writerow(header)
-            w.writerows(data)
-            isi = ("﻿" + buf.getvalue()).encode("utf-8")
-            tipe = "text/csv; charset=utf-8"
-        else:
-            info = [["Lokasi", self.app.cfg.ambil("lokasi")], ["Kamera", self.app.cfg.ambil("kamera")],
-                    ["Periode", f"{a:%Y-%m-%d %H:%M} s.d. {b:%Y-%m-%d %H:%M}"], ["Jenis data", jenis],
-                    ["Dibuat", time.strftime("%Y-%m-%d %H:%M:%S")], ["Jumlah baris", len(data)]]
-            isi = buat_xlsx([{"nama": "Data", "header": header, "baris": data, "lebar": lebar},
-                             {"nama": "Info", "header": ["Keterangan", "Nilai"], "baris": info, "lebar": [16, 60]}])
-            tipe = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+        nama, isi, tipe = analitik.ekspor(self.app.db, self.app.cfg, q)
         self._kirim(200, isi, tipe, {"Content-Disposition": f"attachment; filename=\"{nama}\"; filename*=UTF-8''{quote(nama)}"})
 
     def _pengaturan(self, q) -> None:

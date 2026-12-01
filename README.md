@@ -18,6 +18,12 @@ Paket yang dibutuhkan (ultralytics, opencv-python, numpy, lap, psutil) dipasang 
 
 Dashboard ini aplikasi Python (server + model AI), jadi harus dijalankan di komputer; tidak bisa di-host sebagai GitHub Pages.
 
+## Jalankan di Google Colab (GPU gratis)
+
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Joan3263/Website---Monitoring-Traffic-Line-Lungsir-Al-Fuqron-Bandar-Lampung/blob/main/Deteksi_Lalu_Lintas_Colab.ipynb)
+
+Notebook [`Deteksi_Lalu_Lintas_Colab.ipynb`](Deteksi_Lalu_Lintas_Colab.ipynb) menjalankan deteksi yang sama di GPU Colab. Video beranotasi, hitungan, kepadatan, grafik, dan ekspor Excel/CSV tampil langsung di sel notebook, karena Colab gratis tidak mengizinkan dashboard web di tab terpisah. Data dicadangkan ke Google Drive tiap 10 menit.
+
 Panduan lengkap (menu, cara kerja, pengaturan garis & area, masalah umum): [dashboard-lalu-lintas/README.md](dashboard-lalu-lintas/README.md).
 
 ## Model
