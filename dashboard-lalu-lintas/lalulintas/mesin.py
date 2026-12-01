@@ -13,6 +13,7 @@ import math
 import threading
 import time
 from collections import Counter, deque
+from functools import lru_cache
 from pathlib import Path
 
 import cv2
@@ -29,6 +30,15 @@ WARNA_GARIS = K.hex_ke_bgr("#FF3D7F")
 WARNA_AREA = K.hex_ke_bgr("#DCE6F2")
 WARNA_PARKIR = (150, 150, 150)
 BATAS_DIAM = 0.08                 # indeks gerak di bawah ini = kendaraan berhenti
+
+
+@lru_cache(maxsize=1)
+def _kenal_quantize() -> bool:
+    try:
+        from ultralytics.cfg import DEFAULT_CFG_DICT
+        return "quantize" in DEFAULT_CFG_DICT
+    except Exception:
+        return False
 
 
 def _np(x):
@@ -278,7 +288,7 @@ class Mesin:
             self.perangkat = torch.cuda.get_device_name(0) if perangkat.startswith("cuda") else "CPU"
             model = YOLO(str(berkas))
             uji = np.zeros((720, 1280, 3), np.uint8)
-            model.predict(uji, imgsz=mcfg["imgsz"], device=self._dev, verbose=False, half=self._half(mcfg))
+            model.predict(uji, imgsz=mcfg["imgsz"], device=self._dev, verbose=False, **self._presisi(mcfg))
             self.model = model
             self.names = {int(k): str(v) for k, v in model.names.items()}
             self.nama_model = berkas.name
@@ -303,8 +313,12 @@ class Mesin:
         except Exception:
             pass
 
-    def _half(self, mcfg: dict) -> bool:
-        return bool(mcfg.get("half")) and str(self._dev).startswith("cuda")
+    def _presisi(self, mcfg: dict) -> dict:
+        """Argumen FP16 untuk predict/track. Ultralytics baru (8.4.2xx) mengganti `half` dengan `quantize`
+        dan mencetak WARNING tiap frame bila `half` dikirim (bahkan half=False); versi lama hanya kenal `half`."""
+        if not (bool(mcfg.get("half")) and str(self._dev).startswith("cuda")):
+            return {}
+        return {"quantize": 16} if _kenal_quantize() else {"half": True}
 
     # ================================================================ loop utama
     def _loop(self) -> None:
@@ -366,7 +380,7 @@ class Mesin:
     def _deteksi(self, frame, mcfg: dict) -> list[Deteksi]:
         conf = float(mcfg["conf"])
         argumen = dict(conf=max(0.05, conf * 0.5), iou=mcfg["iou"], imgsz=mcfg["imgsz"], max_det=mcfg["max_det"],
-                       device=self._dev, verbose=False, half=self._half(mcfg), classes=mcfg["kelas_aktif"] or None)
+                       device=self._dev, verbose=False, classes=mcfg["kelas_aktif"] or None, **self._presisi(mcfg))
         hasil = None
         if self._lacak:
             try:

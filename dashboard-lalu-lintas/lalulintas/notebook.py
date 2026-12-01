@@ -47,10 +47,13 @@ def _gpu() -> str | None:
 
 
 def _senyapkan_konsol() -> None:
-    """Log INFO dari thread latar akan muncul acak di output sel; konsol cukup WARNING ke atas."""
+    """Teks yang dicetak thread latar masuk ke output sel mana pun yang sedang jalan (di Colab terlihat
+    sebagai banjir baris di sel live). Konsol cukup WARNING ke atas untuk log sendiri, dan ERROR untuk
+    Ultralytics: versi terbarunya dipasang tiap sesi Colab dan bisa membawa peringatan usang per frame."""
     for h in logging.getLogger("lalulintas").handlers:
         if isinstance(h, logging.StreamHandler):
             h.setLevel(logging.WARNING)
+    logging.getLogger("ultralytics").setLevel(logging.ERROR)
 
 
 def mulai(model: str = "s", imgsz: int | None = None, conf: float | None = None, sumber: str | None = None) -> Aplikasi:
@@ -268,15 +271,15 @@ def pratinjau_geometri(lebar: int = 960) -> None:
     geo = app.cfg.ambil("geometri")
     area = np.array([[int(px * w), int(py * h)] for px, py in geo.get("area") or []], np.int32)
     if len(area) >= 3:
-        cv2.polylines(img, [area], True, (0, 200, 255), 2, cv2.LINE_AA)
+        cv2.polylines(img, [area], True, (255, 255, 255), 2, cv2.LINE_AA)
     for g in geo.get("garis") or []:
         (ax, ay), (bx, by) = g["titik"]
         p1, p2 = (int(ax * w), int(ay * h)), (int(bx * w), int(by * h))
-        cv2.line(img, p1, p2, (0, 196, 245), 3, cv2.LINE_AA)
-        cv2.putText(img, g["nama"], (p1[0] + 6, p1[1] - 8), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 196, 245), 2, cv2.LINE_AA)
+        cv2.line(img, p1, p2, (139, 79, 255), 3, cv2.LINE_AA)
+        cv2.putText(img, g["nama"], (p1[0] + 6, p1[1] - 8), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (139, 79, 255), 2, cv2.LINE_AA)
     ok, buf = cv2.imencode(".jpg", img, [cv2.IMWRITE_JPEG_QUALITY, 85])
     display(Image(data=buf.tobytes(), format="jpeg", width=lebar))
-    print("Koordinat sekarang (0..1 terhadap lebar/tinggi frame):")
+    print("Garis hitung = merah muda, area pantau = putih. Koordinat sekarang (0..1 terhadap lebar/tinggi frame):")
     for g in geo.get("garis") or []:
         print(f"  {g['nama']}: titik={g['titik']}  A='{g['arah_a']}'  B='{g['arah_b']}'")
     print(f"  area={geo.get('area')}")
@@ -293,6 +296,8 @@ def grafik(rentang: str = "hari_ini", interval: int | None = None) -> dict:
     """Grafik volume, komposisi, arah, okupansi, dan tingkat kepadatan. rentang: hari_ini | kemarin | 24j | 7h | 30h."""
     import matplotlib.pyplot as plt
     from matplotlib.patches import Patch
+    from matplotlib.ticker import MaxNLocator
+    bulat = lambda: MaxNLocator(integer=True)  # noqa: E731  (jumlah kendaraan selalu bilangan bulat)
     db, cfg = _db_cfg()
     q = {"rentang": rentang}
     if interval:
@@ -326,6 +331,7 @@ def grafik(rentang: str = "hari_ini", interval: int | None = None) -> dict:
         bawah = [a + b for a, b in zip(bawah, v)]
     _sumbu_x(ax, x, tampil, 16)
     ax.set_title(f"Volume kendaraan per {iv} menit")
+    ax.yaxis.set_major_locator(bulat())
     if kelas:
         ax.legend(ncol=len(kelas), fontsize=9, loc="upper left")
     ax.grid(axis="y", alpha=0.3)
@@ -333,19 +339,23 @@ def grafik(rentang: str = "hari_ini", interval: int | None = None) -> dict:
     ax = fig.add_subplot(gs[1, 0])
     pk = sorted(rk["per_kelas"].items(), key=lambda t: t[1])
     if pk:
-        ax.barh([k for k, _ in pk], [v for _, v in pk], color=[warna.get(k, "#888") for k, _ in pk])
+        ax.barh([k for k, _ in pk], [v for _, v in pk], color=[warna.get(k, "#888") for k, _ in pk], height=0.6)
         for i, (_, v) in enumerate(pk):
             ax.text(v, i, f" {v} ({100 * v / max(1, rk['total']):.0f}%)", va="center", fontsize=9)
     ax.set_title("Komposisi jenis kendaraan")
+    ax.xaxis.set_major_locator(bulat())
+    ax.margins(x=0.2)
     ax.grid(axis="x", alpha=0.3)
 
     ax = fig.add_subplot(gs[1, 1])
     pa = sorted(rk["per_arah"].items())
     if pa:
-        ax.barh([lbl.get(k, k) for k, _ in pa], [v for _, v in pa], color="#7C8CFF")
+        ax.barh([lbl.get(k, k) for k, _ in pa], [v for _, v in pa], color="#7C8CFF", height=0.6)
         for i, (_, v) in enumerate(pa):
             ax.text(v, i, f" {v}", va="center", fontsize=9)
     ax.set_title("Kendaraan per arah")
+    ax.xaxis.set_major_locator(bulat())
+    ax.margins(x=0.2)
     ax.grid(axis="x", alpha=0.3)
 
     ax = fig.add_subplot(gs[2, 0])
@@ -355,6 +365,7 @@ def grafik(rentang: str = "hari_ini", interval: int | None = None) -> dict:
         ax.axhline(ambang, color=WARNA_TINGKAT[L + 1], ls="--", lw=1.4)
     _sumbu_x(ax, x, tampil, 7)
     ax.set_title("Okupansi area (%) dan ambang tingkat")
+    ax.set_ylim(0, max([45] + [o for o in ok if o == o]) * 1.05)
     ax.legend(handles=[Patch(color=WARNA_TINGKAT[L + 1], label=K.TINGKAT[L + 1]) for L in range(3)], fontsize=8)
     ax.grid(alpha=0.3)
 
