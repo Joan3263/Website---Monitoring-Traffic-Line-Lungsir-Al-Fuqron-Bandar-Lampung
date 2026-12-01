@@ -1,0 +1,13 @@
+# Data runtime dashboard (database, snapshot, rekaman, potongan)
+dashboard-lalu-lintas/data/
+dashboard-lalu-lintas/pengaturan.json
+
+# Model YOLO26x (141,8 MB) melebihi batas 100 MB GitHub; unduh dari Releases
+dashboard-lalu-lintas/models/traffic-masjid-al-fuqron-bandar-lampung.pt
+
+__pycache__/
+*.pyc
+.venv/
+venv/
+Thumbs.db
+.DS_Store

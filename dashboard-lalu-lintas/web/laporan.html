@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Laporan Lalu Lintas · Masjid Al-Furqon</title>
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+  <style>
+    :root { --font-judul: "Bahnschrift", "DIN Alternate", "Arial Narrow", "Segoe UI", sans-serif; --font-mono: "Cascadia Mono", Consolas, monospace;
+      --teks: #14181d; --teks-2: #4a5562; --teks-3: #7a8591; --garis: #e1e5ea; --kuning: #f2b705; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #e9ecef; color: var(--teks); font: 12.5px/1.5 "Segoe UI", system-ui, sans-serif; }
+    .alat { position: sticky; top: 0; z-index: 5; display: flex; gap: 10px; justify-content: center; padding: 12px; background: #0b0e13; }
+    .alat button { height: 34px; padding: 0 16px; border-radius: 8px; border: 0; font: 600 13px "Segoe UI", sans-serif; cursor: pointer; background: #ffc531; color: #15120a; }
+    .alat button.sekunder { background: #1d2630; color: #e6ecf2; }
+    .alat span { color: #9daab8; align-self: center; font-size: 12px; }
+    .kertas { width: 210mm; min-height: 297mm; margin: 18px auto; background: #fff; padding: 16mm 15mm; box-shadow: 0 6px 30px rgba(0,0,0,.15); }
+    .kop { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; padding-bottom: 12px; border-bottom: 3px solid var(--teks); position: relative; }
+    .kop::after { content: ""; position: absolute; left: 0; right: 0; bottom: -9px; height: 3px; background: repeating-linear-gradient(90deg, var(--kuning) 0 18px, transparent 18px 28px); }
+    .kop h1 { margin: 2px 0 4px; font: 600 23px/1.15 var(--font-judul); }
+    .kop .kecil { font: 10px var(--font-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--teks-3); }
+    .kop .meta { text-align: right; font-size: 11.5px; color: var(--teks-2); }
+    .kop svg { width: 44px; height: 44px; }
+    h2 { font: 600 15px var(--font-judul); margin: 22px 0 8px; display: flex; align-items: center; gap: 8px; }
+    h2 span { font: 10.5px var(--font-mono); color: var(--teks-3); }
+    .kpi { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--garis); border-radius: 8px; overflow: hidden; }
+    .kpi div { padding: 10px 12px; border-right: 1px solid var(--garis); border-bottom: 1px solid var(--garis); }
+    .kpi div:nth-child(3n) { border-right: 0; }
+    .kpi div:nth-last-child(-n+3) { border-bottom: 0; }
+    .kpi span { display: block; font: 9.5px var(--font-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--teks-3); }
+    .kpi b { font: 600 20px var(--font-judul); font-variant-numeric: tabular-nums; }
+    .kpi small { display: block; color: var(--teks-2); font-size: 11px; }
+    table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+    th { text-align: left; font: 600 9.5px var(--font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--teks-3); border-bottom: 1.5px solid var(--teks); padding: 5px 6px; }
+    td { padding: 5px 6px; border-bottom: 1px solid var(--garis); }
+    td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+    .dua { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: start; }
+    canvas { width: 100%; display: block; }
+    .titik { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+    .catatan { font-size: 11px; color: var(--teks-2); }
+    .catatan li { margin-bottom: 3px; }
+    .kaki { margin-top: 24px; padding-top: 8px; border-top: 1px solid var(--garis); display: flex; justify-content: space-between; font-size: 10px; color: var(--teks-3); }
+    .bagian { break-inside: avoid; }
+    .tingkat-bar { display: flex; height: 14px; border-radius: 4px; overflow: hidden; margin: 6px 0 10px; }
+    #tooltip-grafik { display: none; }
+    @page { size: A4; margin: 12mm; }
+    @media print {
+      body { background: #fff; }
+      .alat { display: none; }
+      .kertas { width: auto; min-height: 0; margin: 0; padding: 0; box-shadow: none; }
+      h2 { break-after: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div class="alat"><button onclick="window.print()">Cetak / Simpan sebagai PDF</button><button class="sekunder" onclick="window.close()">Tutup</button>
+    <span>Di dialog cetak pilih "Save as PDF" / "Microsoft Print to PDF".</span></div>
+  <div class="kertas" id="kertas">Menyusun laporan…</div>
+  <div id="tooltip-grafik"></div>
+  <script type="module" src="/js/laporan.js"></script>
+</body>
+</html>

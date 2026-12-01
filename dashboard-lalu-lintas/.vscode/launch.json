@@ -1,0 +1,59 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Dashboard Lalu Lintas (CCTV live, YOLO26s)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/jalankan_dashboard.py",
+      "args": [],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "justMyCode": true
+    },
+    {
+      "name": "Dashboard - model YOLO26x (lebih akurat, berat di CPU)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/jalankan_dashboard.py",
+      "args": ["--model", "x"],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "Dashboard - bisa dibuka dari HP (Wi-Fi sama)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/jalankan_dashboard.py",
+      "args": ["--lan"],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "Dashboard - uji dengan file video",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/jalankan_dashboard.py",
+      "args": ["--sumber", "${input:fileVideo}"],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "Uji kecepatan model (FPS di laptop ini)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/uji_kecepatan.py",
+      "args": [],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal"
+    }
+  ],
+  "inputs": [
+    {
+      "id": "fileVideo",
+      "type": "promptString",
+      "description": "Path file video (mis. C:\\video\\jalan.mp4) atau 0 untuk webcam",
+      "default": "0"
+    }
+  ]
+}
